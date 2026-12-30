@@ -204,7 +204,7 @@ local mainapi = setmetatable({
 	SecurityDisabled = false;
 	SearchText = "";
 
-})
+}, {__metatable = "lock"})
 
 for _, service in pairs({Players, workspace, ReplicatedStorage, ReplicatedFirst}) do
 	service.Name = service.Name .. " "
