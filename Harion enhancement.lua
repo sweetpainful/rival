@@ -150,7 +150,12 @@ local C = (cloneref(game:GetService("Players"))).LocalPlayer;
 local g = C.PlayerScripts;
 
 
-local cameraSecurity = require(g.Modules.CameraSecurity);
+local modulesFolder = g:WaitForChild("Modules", 15)
+if not modulesFolder then
+	warn("[Harion] PlayerScripts.Modules no existe en este juego/servidor")
+	return
+end
+local cameraSecurity = require(modulesFolder:WaitForChild("CameraSecurity", 5))
 local mt = getrawmetatable(cameraSecurity)
 local b = {};
 
