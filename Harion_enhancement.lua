@@ -262,21 +262,32 @@ local cloneref = cloneref or function(obj)
 end
 
 
-local UserInputService = cloneref(game:GetService('UserInputService'))
-local TextChatService = cloneref(game:GetService("TextChatService"))
-local TweenService = cloneref(game:GetService('TweenService'))
-local TextService = cloneref(game:GetService('TextService'))
-local GuiService = cloneref(game:GetService('GuiService'))
-local RunService = cloneref(game:GetService('RunService'))
-local HttpService = cloneref(game:GetService('HttpService'))
-local CoreGui = cloneref(game:GetService('CoreGui'))
-local Lighting = cloneref(game:GetService("Lighting"))
-local Players = cloneref(game:GetService('Players'))
-local ReplicatedStorage = cloneref(game:GetService('ReplicatedStorage'))
-local VirtualInputManager = cloneref(game:GetService('VirtualInputManager'))
-local GroupService = cloneref(game:GetService('GroupService'))
-local MarketplaceService = cloneref(game:GetService('MarketplaceService'))
-local ContextService = cloneref(game:GetService("ContextActionService"))
+local function svc(name)
+	local ok, service = pcall(function() return game:GetService(name) end)
+	if ok and service then return cloneref(service) end
+	return nil
+end
+
+local UserInputService = svc('UserInputService')
+local TextChatService = svc("TextChatService")
+local TweenService = svc('TweenService')
+local TextService = svc('TextService')
+local GuiService = svc('GuiService')
+local RunService = svc('RunService')
+local HttpService = svc('HttpService')
+local CoreGui = svc('CoreGui')
+if not CoreGui then
+	local okHui, hui = pcall(function() return gethui and gethui() end)
+	CoreGui = (okHui and hui) or Players.LocalPlayer:WaitForChild('PlayerGui')
+	warn('[Harion] CoreGui no disponible, uso un contenedor alterno')
+end
+local Lighting = svc("Lighting")
+local Players = svc('Players')
+local ReplicatedStorage = svc('ReplicatedStorage')
+local VirtualInputManager = svc('VirtualInputManager')
+local GroupService = svc('GroupService')
+local MarketplaceService = svc('MarketplaceService')
+local ContextService = svc("ContextActionService")
 local LocalPlayer = Players.LocalPlayer
 local fontsize = Instance.new('GetTextBoundsParams')
 fontsize.Width = math.huge
@@ -467,7 +478,7 @@ mainapi.Libraries.auraanims = {
 
 -- Alive check
 function entitylib:IsAlive()
-	local char = lplr.Character
+	local char = Players.LocalPlayer.Character
 	if not char then return false end
 
 	local root = char:FindFirstChild("HumanoidRootPart")
@@ -17717,6 +17728,18 @@ run(function()
 		return Vector3.fromNormalId(closest).X ~= 0 and 'X' or 'Z'
 	end
 	
+	local function motorMove(target, cf)
+		local part = Instance.new('Part')
+		part.Anchored = true
+		part.Parent = gameCamera
+		local motor = Instance.new('Motor6D')
+		motor.Part0 = target
+		motor.Part1 = part
+		motor.C1 = cf
+		motor.Parent = part
+		task.delay(0, part.Destroy, part)
+	end
+
 	local Functions = {
 		Part = function()
 			local chars = {gameCamera, LocalPlayer.Character}
@@ -17907,7 +17930,8 @@ run(function()
     end
 
     -- ????? 궽블 ???????뼿????饔낅????????? 뇡???
-    local Functions = {
+    local Functions
+    Functions = {
         Velocity = function()
             if not IsAlive() then return end
             local root = LocalPlayer.character.HumanoidRootPart
